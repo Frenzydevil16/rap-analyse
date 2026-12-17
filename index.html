@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAP ANALYSE – Freestyle Training Studio</title>
+  <meta name="description" content="Rap Analyse – Dein persönliches Freestyle-Trainingsstudio mit automatischem Beat-Player, Wortgenerator, Sprachsteuerung, Reim-Modus und Challenges." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23a855f7'/%3E%3Cstop offset='100%25' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0d16'/%3E%3Cg fill='url(%23g)'%3E%3Crect x='11' y='26' width='4' height='12' rx='2'/%3E%3Crect x='19' y='18' width='4' height='28' rx='2'/%3E%3Crect x='27' y='11' width='4' height='42' rx='2'/%3E%3Crect x='35' y='20' width='4' height='24' rx='2'/%3E%3Crect x='43' y='15' width='4' height='34' rx='2'/%3E%3Crect x='51' y='25' width='4' height='14' rx='2'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Hintergrund-Atmosphäre (Grid + Studio Glows) -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-purple" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-cyan" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="top-bar glass-panel">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="30" height="26" viewBox="0 0 36 28" fill="none">
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#c084fc" />
+                <stop offset="50%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#22d3ee" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="11" width="3" height="6" rx="1.5" fill="url(#brandGrad)" opacity="0.7" />
+            <rect x="7" y="7" width="3" height="14" rx="1.5" fill="url(#brandGrad)" opacity="0.88" />
+            <rect x="12" y="3" width="3" height="22" rx="1.5" fill="url(#brandGrad)" />
+            <rect x="17" y="8" width="3" height="12" rx="1.5" fill="url(#brandGrad)" opacity="0.9" />
+            <rect x="22" y="2" width="3" height="24" rx="1.5" fill="url(#brandGrad)" />
+            <rect x="27" y="8" width="3" height="12" rx="1.5" fill="url(#brandGrad)" opacity="0.82" />
+            <rect x="32" y="11" width="3" height="6" rx="1.5" fill="url(#brandGrad)" opacity="0.65" />
+          </svg>
+        </div>
+        <span class="brand-name">RAP ANALYSE</span>
+      </div>
+
+      <!-- 5 GENERATOR-MODI -->
+      <nav class="mode-tabs" role="tablist" aria-label="Generator-Modi">
+        <button class="mode-tab" data-mode="stay" role="tab" aria-selected="false" type="button">Wort bleibt</button>
+        <button class="mode-tab active" data-mode="timer" role="tab" aria-selected="true" type="button">Zeitmodus</button>
+        <button class="mode-tab" data-mode="endless" role="tab" aria-selected="false" type="button">Endlos</button>
+        <button class="mode-tab" data-mode="rhyme" role="tab" aria-selected="false" type="button">Reim-Modus</button>
+        <button class="mode-tab" data-mode="theme" role="tab" aria-selected="false" type="button">Themen</button>
+      </nav>
+
+      <!-- RECHTE STEUERELEMENTE -->
+      <div class="top-actions">
+        <button class="rec-pill" id="btnRecordToggle" type="button" title="Freestyle als MP3 aufnehmen / stoppen (V)">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span id="recStatusLabel">REC</span>
+        </button>
+
+        <button class="top-icon-pill rec-archive-btn" id="btnOpenRecordings" type="button" title="Gespeicherte Freestyle-MP3s anhören &amp; herunterladen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="rec-archive-text">MP3s</span>
+          <span class="rec-count-badge hidden" id="recordingsBadge">0</span>
+        </button>
+
+        <button class="mic-pill" id="micStatusPill" type="button" title="Sprachsteuerung umschalten (M)">
+          <svg class="mic-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+          </svg>
+          <span id="micStatusLabel">MIC: AUS</span>
+          <span class="mic-eq" id="micEqBars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+        </button>
+
+        <!-- Schnellauswahl Beat-Kategorie -->
+        <div class="top-dropdown" id="topBeatDropdown">
+          <button class="top-icon-pill" id="btnTopBeatDropdown" type="button" title="Beat-Kategorie wählen">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/>
+              <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+            </svg>
+            <span id="topBeatCatLabel">Alle</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="dropdown-menu glass-panel" id="topBeatDropdownMenu"></div>
+        </div>
+
+        <button class="top-icon-btn" id="btnStats" type="button" title="Session-Statistik">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </button>
+
+        <button class="top-icon-btn" id="btnFullscreen" type="button" title="Vollbildmodus (F)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 3 21 3 21 9"/>
+            <polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
+
+        <button class="top-icon-btn" id="btnSettings" type="button" title="Einstellungen öffnen">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- HAUPTBÜHNE: WORTGENERATOR -->
+    <main class="freestyle-stage">
+      <!-- Schwebende HUD-Karten (Combo links, Challenge rechts) -->
+      <div class="hud-row">
+        <button class="hud-card combo-hud glass-panel" id="comboCard" type="button" title="Session-Statistik anzeigen">
+          <div class="hud-wave-icon" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="hud-text">
+            <div class="hud-title">COMBO &bull; <strong id="comboCount">0</strong></div>
+            <div class="hud-sub">FLOW-STREAK &bull; <span id="streakCount">0x</span></div>
+          </div>
+        </button>
+
+        <div class="hud-card challenge-hud glass-panel" id="challengeCard">
+          <div class="challenge-spark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#brandGrad)"/>
+            </svg>
+          </div>
+          <div class="hud-text challenge-body">
+            <div class="hud-kicker">CHALLENGE &bull; <span id="challengeTag">LYRIK</span></div>
+            <div class="challenge-desc" id="challengeText">Baue eine Metapher ein</div>
+          </div>
+          <div class="challenge-actions">
+            <button class="challenge-btn check" id="btnCompleteChallenge" type="button" title="Challenge gemeistert (+2 Combo)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </button>
+            <button class="challenge-btn reroll" id="btnRerollChallenge" type="button" title="Neue Challenge (R)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZENTRALER WORTGENERATOR MIT GLOW-RING -->
+      <section class="stage-core" aria-live="polite">
+        <!-- Themen-Banner (nur in Modus 5) -->
+        <div class="theme-banner hidden" id="themeBanner">
+          <span class="theme-kicker">THEMA</span>
+          <strong id="themeNameLabel">STRASSE</strong>
+          <span class="theme-time-badge" id="themeTimeBadge">1:30</span>
+        </div>
+
+        <div class="ring-container">
+          <!-- Leuchtender Fortschritts- & Studio-Ring -->
+          <svg class="studio-ring" viewBox="0 0 380 380" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#c084fc"/>
+                <stop offset="50%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#22d3ee"/>
+              </linearGradient>
+              <filter id="ringGlow" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="5" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <circle class="ring-track" cx="190" cy="190" r="166" />
+            <circle class="ring-progress" id="ringProgress" cx="190" cy="190" r="166" filter="url(#ringGlow)" />
+          </svg>
+
+          <!-- Innerer Text-Stack -->
+          <div class="stage-word-stack">
+            <div class="word-success-flash" id="wordSuccessFlash">ERKANNT ✓</div>
+            <div class="stage-countdown" id="stageCountdown">0:15</div>
+            <h1 class="main-word" id="mainWord">TRAUM</h1>
+            <div class="word-meta-line" id="wordMetaLine"></div>
+            <div class="word-chips" id="wordChips"></div>
+          </div>
+        </div>
+
+        <!-- Live-Spracherkennungs-Indikator (Modus 1) -->
+        <div class="speech-transcript-bar hidden" id="speechTranscriptBar">
+          <span class="speech-dot"></span>
+          <span id="speechTranscriptText">Sprich das Wort im Freestyle aus…</span>
+        </div>
+
+        <!-- Modus-spezifische Schnellsteuerung (schlank & unaufdringlich) -->
+        <div class="stage-mode-controls" id="stageModeControls"></div>
+      </section>
+    </main>
+
+    <!-- UNTERES BEAT-PLAYER-DOCK -->
+    <footer class="player-dock glass-panel" aria-label="Beat-Player">
+      <!-- Links: Vinyl + Beat-Info -->
+      <div class="player-left">
+        <div class="vinyl-disc" id="playerVinyl" aria-hidden="true">
+          <div class="vinyl-grooves"></div>
+          <img class="vinyl-thumb hidden" id="playerVinylThumb" alt="" />
+          <div class="vinyl-label"></div>
+        </div>
+        <div class="beat-meta">
+          <div class="beat-title" id="playerBeatTitle">Midnight Boom Bap – 92 BPM</div>
+          <div class="beat-badges-row">
+            <button class="beat-category-pill" id="playerBeatCategory" type="button" title="Beat-Bibliothek öffnen">Boom Bap</button>
+            <span class="beat-yt-pill hidden" id="playerYtBadge">YouTube</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mitte: Transport + Interaktive Waveform -->
+      <div class="player-center">
+        <div class="transport-row">
+          <button class="transport-btn active" id="btnShuffleBeats" type="button" title="Zufällige Beat-Auswahl ohne Wiederholung">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 3 21 3 21 8"/>
+              <line x1="4" y1="20" x2="21" y2="3"/>
+              <polyline points="21 16 21 21 16 21"/>
+              <line x1="15" y1="15" x2="21" y2="21"/>
+              <line x1="4" y1="4" x2="9" y2="9"/>
+            </svg>
+          </button>
+
+          <button class="transport-btn" id="btnPrevBeat" type="button" title="Vorheriger Beat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="4" y="5" width="2.5" height="14" rx="1"/>
+              <polygon points="19 5 8.5 12 19 19 19 5"/>
+            </svg>
+          </button>
+
+          <button class="play-btn" id="btnPlayPause" type="button" title="Abspielen / Pausieren (Leertaste)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+          </button>
+
+          <button class="transport-btn" id="btnNextBeat" type="button" title="Nächster zufälliger Beat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 5 15.5 12 5 19 5 5"/>
+              <rect x="17.5" y="5" width="2.5" height="14" rx="1"/>
+            </svg>
+          </button>
+
+          <button class="transport-btn" id="btnRepeatBeat" type="button" title="Aktuellen Beat wiederholen">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="17 1 21 5 17 9"/>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="waveform-row">
+          <span class="time-code" id="playerCurrentTime">00:00</span>
+          <div class="waveform-track" id="waveformTrack" role="slider" aria-label="Beat-Fortschritt" tabindex="0">
+            <div class="waveform-bars" id="waveformBars"></div>
+            <div class="waveform-playhead" id="waveformPlayhead"></div>
+          </div>
+          <span class="time-code" id="playerDuration">01:25</span>
+        </div>
+      </div>
+
+      <!-- Rechts: Live-Spektrum + Lautstärke + Upload Beat -->
+      <div class="player-right">
+        <div class="player-tools-col">
+          <div class="live-spectrum" id="playerSpectrum" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="volume-row">
+            <button class="vol-icon-btn" id="btnMute" type="button" title="Stummschalten">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </button>
+            <input type="range" id="volumeSlider" class="studio-range vol-slider" min="0" max="100" value="80" style="--val:80%" aria-label="Lautstärke" />
+          </div>
+        </div>
+
+        <button class="upload-beat-btn" id="btnUploadBeat" type="button" title="YouTube-Link oder eigene Audiodatei hinzufügen">
+          <span class="plus-glyph">+</span> Beat / YT
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- EINSTELLUNGEN SLIDE-OVER DRAWER -->
+  <div class="drawer-overlay" id="settingsOverlay"></div>
+  <aside class="settings-drawer glass-panel" id="settingsDrawer" aria-label="Studio-Einstellungen">
+    <div class="drawer-header">
+      <div>
+        <h2>Studio-Einstellungen</h2>
+        <p>Alle Änderungen werden automatisch lokal gespeichert.</p>
+      </div>
+      <button class="drawer-close-btn" id="btnCloseSettings" type="button" aria-label="Schließen">✕</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" data-tab="training" type="button">Training</button>
+      <button class="drawer-tab" data-tab="categories" type="button">Kategorien</button>
+      <button class="drawer-tab" data-tab="custom" type="button">Eigene</button>
+      <button class="drawer-tab" data-tab="beats" type="button">Beats</button>
+      <button class="drawer-tab" data-tab="shortcuts" type="button">Tasten</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- TAB 1: TRAINING -->
+      <div class="drawer-panel active" data-panel="training">
+        <div class="setting-group">
+          <label for="settingMode">Generator-Modus</label>
+          <select id="settingMode" class="studio-select">
+            <option value="stay">Modus 1 – Wort bleibt (Manuell / Sprache)</option>
+            <option value="timer">Modus 2 – Zeitmodus (1–60s)</option>
+            <option value="endless">Modus 3 – Endlos-Freestyle</option>
+            <option value="rhyme">Modus 4 – Reim-Modus</option>
+            <option value="theme">Modus 5 – Themen-Modus</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label for="settingDifficulty">Schwierigkeitsgrad</label>
+          <select id="settingDifficulty" class="studio-select">
+            <option value="alle">Alle Schwierigkeitsstufen</option>
+            <option value="leicht">Leicht – bekannte, eingängige Wörter</option>
+            <option value="mittel">Mittel – abwechslungsreiche Begriffe</option>
+            <option value="schwer">Schwer – komplexe & anspruchsvolle Wörter</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <label for="settingInterval">Wortwechsel-Zeit (Zeitmodus &amp; Endlos-Auto)</label>
+            <span class="setting-badge" id="settingIntervalVal">15 Sek.</span>
+          </div>
+          <input type="range" id="settingInterval" class="studio-range" min="1" max="60" value="15" />
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <label for="settingThemeDuration">Themen-Dauer (Modus 5)</label>
+            <span class="setting-badge" id="settingThemeDurationVal">90 Sek.</span>
+          </div>
+          <input type="range" id="settingThemeDuration" class="studio-range" min="15" max="300" step="5" value="90" />
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label-row">
+            <label for="settingThemeWordInterval">Wortwechsel im Themen-Modus</label>
+            <span class="setting-badge" id="settingThemeWordIntervalVal">12 Sek.</span>
+          </div>
+          <input type="range" id="settingThemeWordInterval" class="studio-range" min="3" max="60" value="12" />
+        </div>
+
+        <label class="toggle-row">
+          <span>Wörter im Themen-Modus automatisch wechseln</span>
+          <input type="checkbox" id="settingThemeAutoWord" checked />
+          <span class="toggle-switch"></span>
+        </label>
+
+        <label class="toggle-row">
+          <span>Sprachsteuerung aktivieren (Web Speech API)</span>
+          <input type="checkbox" id="settingSpeech" />
+          <span class="toggle-switch"></span>
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <span>Auto-Aufnahme beim Beat-Start (MP3)</span>
+            <small>Nimmt automatisch auf, sobald ein Beat läuft, und speichert bei Pause</small>
+          </div>
+          <input type="checkbox" id="settingAutoRecord" />
+          <span class="toggle-switch"></span>
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <span>Beat mit in die MP3-Aufnahme mischen</span>
+            <small>Bei lokalen &amp; hochgeladenen Beats (YouTube nimmt klar deine Stimme auf)</small>
+          </div>
+          <input type="checkbox" id="settingRecordMixBeat" />
+          <span class="toggle-switch"></span>
+        </label>
+
+        <label class="toggle-row">
+          <span>Reime im Reim-Modus ausblenden (Schwer)</span>
+          <input type="checkbox" id="settingHideRhymes" />
+          <span class="toggle-switch"></span>
+        </label>
+
+        <label class="toggle-row">
+          <span>Freestyle-Challenges anzeigen</span>
+          <input type="checkbox" id="settingShowChallenge" checked />
+          <span class="toggle-switch"></span>
+        </label>
+
+        <label class="toggle-row">
+          <span>Combo &amp; Flow-Streak Anzeige</span>
+          <input type="checkbox" id="settingShowCombo" checked />
+          <span class="toggle-switch"></span>
+        </label>
+      </div>
+
+      <!-- TAB 2: KATEGORIEN -->
+      <div class="drawer-panel" data-panel="categories">
+        <label class="toggle-row highlight-toggle">
+          <div>
+            <strong>Alle Kategorien mischen (Mix-Modus)</strong>
+            <small>Vermischt alle 21+ Themenwelten zufällig miteinander</small>
+          </div>
+          <input type="checkbox" id="settingMixAll" checked />
+          <span class="toggle-switch"></span>
+        </label>
+
+        <div class="cat-quick-actions">
+          <button class="mini-btn" id="btnSelectAllCats" type="button">Alle anwählen</button>
+          <button class="mini-btn" id="btnSelectCoreCats" type="button">Nur Haupt-Welten (6)</button>
+        </div>
+
+        <div class="categories-grid" id="categoriesGrid"></div>
+      </div>
+
+      <!-- TAB 3: EIGENE WÖRTER & KATEGORIEN -->
+      <div class="drawer-panel" data-panel="custom">
+        <form class="custom-form" id="formAddCategory">
+          <h3>Eigene Kategorie erstellen</h3>
+          <div class="inline-form">
+            <input type="text" id="newCategoryName" class="studio-input" placeholder="z. B. Berlin, Sport, Battle..." maxlength="32" required />
+            <button class="mini-btn primary" type="submit">Erstellen</button>
+          </div>
+        </form>
+
+        <form class="custom-form" id="formAddWord">
+          <h3>Eigenes Wort hinzufügen</h3>
+          <input type="text" id="customWordText" class="studio-input" placeholder="Wort (z. B. Nachtzug)" maxlength="40" required />
+          <div class="two-col">
+            <select id="customWordCategory" class="studio-select"></select>
+            <select id="customWordDiff" class="studio-select">
+              <option value="leicht">Leicht</option>
+              <option value="mittel" selected>Mittel</option>
+              <option value="schwer">Schwer</option>
+            </select>
+          </div>
+          <input type="text" id="customWordAssoc" class="studio-input" placeholder="Passende Wörter (kommagetrennt, optional)" />
+          <input type="text" id="customWordRhymes" class="studio-input" placeholder="Eigene Reime (kommagetrennt, optional – sonst automatisch)" />
+          <button class="mini-btn primary full" type="submit">+ Wort speichern</button>
+        </form>
+
+        <div class="custom-list" id="customWordsList"></div>
+      </div>
+
+      <!-- TAB 4: BEAT-BIBLIOTHEK -->
+      <div class="drawer-panel" data-panel="beats">
+        <div class="setting-group">
+          <label for="settingBeatCategory">Aktive Beat-Kategorie</label>
+          <select id="settingBeatCategory" class="studio-select">
+            <option value="Alle">Alle Beats (Zufallsmix)</option>
+            <option value="Boom Bap">Boom Bap</option>
+            <option value="Trap">Trap</option>
+            <option value="Drill">Drill</option>
+            <option value="Oldschool">Oldschool</option>
+            <option value="Lo-Fi">Lo-Fi</option>
+            <option value="Melodic">Melodic</option>
+            <option value="YouTube">YouTube-Beats</option>
+            <option value="Eigene">Alle eigenen Beats (YT + Datei)</option>
+          </select>
+        </div>
+
+        <div class="two-col">
+          <button class="mini-btn primary" id="btnAddYtFromDrawer" type="button">+ YouTube-Link</button>
+          <button class="mini-btn" id="btnUploadBeatFromDrawer" type="button">+ Audio-Datei</button>
+        </div>
+
+        <div class="beat-library-list" id="beatLibraryList"></div>
+      </div>
+
+      <!-- TAB 5: TASTATURSTEUERUNG -->
+      <div class="drawer-panel" data-panel="shortcuts">
+        <div class="shortcut-list">
+          <div class="shortcut-row"><span>Beat abspielen / pausieren</span><kbd>Leertaste</kbd></div>
+          <div class="shortcut-row"><span>Nächstes Wort</span><kbd>→</kbd></div>
+          <div class="shortcut-row"><span>Vorheriges Wort</span><kbd>←</kbd></div>
+          <div class="shortcut-row"><span>Wort als benutzt markieren (+Combo)</span><kbd>Enter</kbd></div>
+          <div class="shortcut-row"><span>Vollbildmodus an / aus</span><kbd>F</kbd></div>
+          <div class="shortcut-row"><span>Zufällige neue Challenge</span><kbd>R</kbd></div>
+          <div class="shortcut-row"><span>Mikrofon / Sprachsteuerung</span><kbd>M</kbd></div>
+          <div class="shortcut-row"><span>Freestyle-Aufnahme starten / stoppen (MP3)</span><kbd>V</kbd></div>
+          <div class="shortcut-row"><span>Reime ein- / ausblenden (Reim-Modus)</span><kbd>H</kbd></div>
+        </div>
+
+        <div class="danger-zone">
+          <button class="mini-btn danger full" id="btnResetAllSettings" type="button">Einstellungen zurücksetzen</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MODAL: BEAT HINZUFÜGEN (YOUTUBE-LINK & AUDIO-DATEI) -->
+  <div class="modal-backdrop" id="uploadBeatModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="studio-modal glass-panel">
+      <div class="modal-header">
+        <h3 id="uploadModalTitle">Beat hinzufügen</h3>
+        <button class="drawer-close-btn" id="btnCloseUploadModal" type="button">✕</button>
+      </div>
+
+      <div class="modal-source-tabs">
+        <button class="modal-tab-btn active" data-source-tab="youtube" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+          YouTube-Link
+        </button>
+        <button class="modal-tab-btn" data-source-tab="file" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Audio-Datei
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB: YOUTUBE-LINK -->
+        <div class="modal-tab-panel active" data-source-panel="youtube">
+          <div class="setting-group">
+            <label for="ytBeatUrl">YouTube-Link einfügen</label>
+            <input type="url" id="ytBeatUrl" class="studio-input" placeholder="https://www.youtube.com/watch?v=... oder https://youtu.be/..." autocomplete="off" />
+            <span class="input-hint" id="ytUrlStatus">Unterstützt youtube.com, youtu.be, YouTube Music &amp; Shorts</span>
+          </div>
+
+          <div class="yt-preview-card hidden" id="ytPreviewCard">
+            <img id="ytPreviewThumb" alt="YouTube Vorschau" />
+            <div class="yt-preview-info">
+              <span class="yt-preview-badge">YouTube erkannt ✓</span>
+              <div class="yt-preview-title" id="ytPreviewTitle">Lade Titel...</div>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label for="ytBeatTitle">Beat-Name</label>
+            <input type="text" id="ytBeatTitle" class="studio-input" placeholder="Wird automatisch aus YouTube geladen..." maxlength="80" />
+          </div>
+
+          <div class="two-col">
+            <div class="setting-group">
+              <label for="ytBeatCategory">Kategorie</label>
+              <select id="ytBeatCategory" class="studio-select">
+                <option value="Boom Bap">Boom Bap</option>
+                <option value="Trap">Trap</option>
+                <option value="Drill">Drill</option>
+                <option value="Oldschool">Oldschool</option>
+                <option value="Lo-Fi">Lo-Fi</option>
+                <option value="Melodic">Melodic</option>
+                <option value="YouTube" selected>YouTube</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label for="ytBeatBpm">BPM (optional)</label>
+              <input type="number" id="ytBeatBpm" class="studio-input" placeholder="92" min="50" max="220" />
+            </div>
+          </div>
+
+          <button class="mini-btn primary full" id="btnConfirmYtBeat" type="button" disabled>YouTube-Beat hinzufügen &amp; abspielen</button>
+        </div>
+
+        <!-- TAB: AUDIO-DATEI -->
+        <div class="modal-tab-panel" data-source-panel="file">
+          <div class="upload-dropzone" id="uploadDropzone">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span id="uploadDropLabel">Audiodatei hier ablegen oder klicken (.mp3, .wav, .ogg, .m4a)</span>
+            <input type="file" id="uploadBeatFile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac" hidden />
+          </div>
+
+          <div class="setting-group">
+            <label for="uploadBeatTitle">Beat-Name</label>
+            <input type="text" id="uploadBeatTitle" class="studio-input" placeholder="z. B. Late Night Type Beat" maxlength="50" />
+          </div>
+
+          <div class="two-col">
+            <div class="setting-group">
+              <label for="uploadBeatCategory">Kategorie</label>
+              <select id="uploadBeatCategory" class="studio-select">
+                <option value="Boom Bap">Boom Bap</option>
+                <option value="Trap">Trap</option>
+                <option value="Drill">Drill</option>
+                <option value="Oldschool">Oldschool</option>
+                <option value="Lo-Fi">Lo-Fi</option>
+                <option value="Melodic">Melodic</option>
+                <option value="Eigene">Eigene</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label for="uploadBeatBpm">BPM (optional)</label>
+              <input type="number" id="uploadBeatBpm" class="studio-input" placeholder="92" min="50" max="220" />
+            </div>
+          </div>
+
+          <button class="mini-btn primary full" id="btnConfirmUpload" type="button" disabled>Zur Bibliothek hinzufügen &amp; abspielen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Versteckter YouTube IFrame Player Container -->
+  <div id="ytPlayerHost" class="yt-hidden-host" aria-hidden="true"></div>
+
+  <!-- MODAL: SESSION-STATISTIK -->
+  <div class="modal-backdrop" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="studio-modal glass-panel">
+      <div class="modal-header">
+        <h3 id="statsModalTitle">Deine Freestyle-Session</h3>
+        <button class="drawer-close-btn" id="btnCloseStatsModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-val" id="statWordsUsed">0</span>
+            <span class="stat-lbl">Wörter eingebaut</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="statCombo">0</span>
+            <span class="stat-lbl">Aktuelle Combo</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="statBestCombo">0</span>
+            <span class="stat-lbl">Rekord-Combo</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="statChallenges">0</span>
+            <span class="stat-lbl">Challenges geschafft</span>
+          </div>
+        </div>
+        <button class="mini-btn danger full" id="btnResetSessionStats" type="button">Session-Zähler zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GESPEICHERTE FREESTYLE-AUFNAHMEN (MP3 DOWNLOAD) -->
+  <div class="modal-backdrop" id="recordingsModal" role="dialog" aria-modal="true" aria-labelledby="recordingsModalTitle">
+    <div class="studio-modal modal-wide glass-panel">
+      <div class="modal-header">
+        <div>
+          <h3 id="recordingsModalTitle">Gespeicherte Freestyle-Aufnahmen (MP3)</h3>
+          <p class="modal-sub">Alle Takes werden lokal gespeichert und direkt als echte .mp3-Datei heruntergeladen.</p>
+        </div>
+        <button class="drawer-close-btn" id="btnCloseRecordingsModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rec-settings-strip">
+          <label class="toggle-row compact-toggle">
+            <div>
+              <strong>Auto-Aufnahme beim Beat-Start</strong>
+              <small>Startet automatisch beim Freestylen &amp; speichert bei Pause</small>
+            </div>
+            <input type="checkbox" id="modalAutoRecord" />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <label class="toggle-row compact-toggle">
+            <div>
+              <strong>Stimme + Beat mischen</strong>
+              <small>Lokale/hochgeladene Beats direkt mit in die MP3 einmischen</small>
+            </div>
+            <input type="checkbox" id="modalRecordMixBeat" />
+            <span class="toggle-switch"></span>
+          </label>
+        </div>
+
+        <div class="rec-action-bar">
+          <button class="mini-btn primary" id="btnRecordFromModal" type="button">● Jetzt Aufnahme starten</button>
+          <span class="rec-storage-hint" id="recordingsSummary">0 Aufnahmen gespeichert</span>
+        </div>
+
+        <div class="recordings-list" id="recordingsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="studio-toast" id="studioToast" role="status" aria-live="polite"></div>
+
+  <!-- SCRIPTS (Kein Build-Schritt nötig – direkt GitHub-Pages- & Lokal-kompatibel) -->
+  <script src="js/vendor/lame.min.js"></script>
+  <script src="js/beats-data.js"></script>
+  <script src="js/words-data.js"></script>
+  <script src="js/challenges-data.js"></script>
+  <script src="js/rhyme-engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio-player.js"></script>
+  <script src="js/speech-engine.js"></script>
+  <script src="js/recorder.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
