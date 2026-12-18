@@ -42,13 +42,14 @@
         <span class="brand-name">RAP ANALYSE</span>
       </div>
 
-      <!-- 5 GENERATOR-MODI -->
+      <!-- GENERATOR-MODI + RHYME GAME -->
       <nav class="mode-tabs" role="tablist" aria-label="Generator-Modi">
         <button class="mode-tab" data-mode="stay" role="tab" aria-selected="false" type="button">Wort bleibt</button>
         <button class="mode-tab active" data-mode="timer" role="tab" aria-selected="true" type="button">Zeitmodus</button>
         <button class="mode-tab" data-mode="endless" role="tab" aria-selected="false" type="button">Endlos</button>
         <button class="mode-tab" data-mode="rhyme" role="tab" aria-selected="false" type="button">Reim-Modus</button>
         <button class="mode-tab" data-mode="theme" role="tab" aria-selected="false" type="button">Themen</button>
+        <button class="mode-tab mode-tab-game" data-mode="game" role="tab" aria-selected="false" type="button">Rhyme Game</button>
       </nav>
 
       <!-- RECHTE STEUERELEMENTE -->
@@ -213,6 +214,46 @@
         <!-- Modus-spezifische Schnellsteuerung (schlank & unaufdringlich) -->
         <div class="stage-mode-controls" id="stageModeControls"></div>
       </section>
+
+      <!-- THE RHYME GAME (AABB FREESTYLE-GAME IM TAKT BIS DER BEAT ENDET) -->
+      <section class="rhyme-game-stage hidden" id="rhymeGameStage" aria-label="The Rhyme Game">
+        <div class="rg-header">
+          <div class="rg-logo-stack" aria-label="The Rhyme Game">
+            <span class="rg-pill-light">THE</span>
+            <span class="rg-pill-dark">RHYME</span>
+            <span class="rg-pill-light">GAME</span>
+          </div>
+          <div class="rg-subtitle">AABB-Reime im 4/4-Takt &bull; läuft bis der Beat endet</div>
+        </div>
+
+        <div class="rg-board-wrap" id="rgBoardWrap">
+          <div class="rg-ball" id="rgBall" aria-hidden="true"></div>
+          <div class="rg-grid" id="rgGrid"></div>
+
+          <!-- Finish-Overlay am Ende des Beats -->
+          <div class="rg-finish-overlay glass-panel hidden" id="rgFinishOverlay">
+            <div class="rg-finish-kicker">BEAT BEENDET</div>
+            <h3>Freestyle-Runde abgeschlossen!</h3>
+            <p class="rg-finish-summary" id="rgFinishSummary"></p>
+            <div class="rg-finish-actions">
+              <button class="stage-action-btn primary" id="btnRgReplayNext" type="button">▶ Nächster Beat &amp; Nochmal</button>
+              <button class="stage-action-btn" id="btnRgReplaySame" type="button">↻ Selber Beat nochmal</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rg-toolbar glass-panel">
+          <button class="stage-action-btn primary" id="btnRgStart" type="button">▶ Rhyme Game starten</button>
+          <div class="rg-bpm-box">
+            <button class="rg-mini-btn" id="btnRgBpmDown" type="button" title="BPM langsamer">−</button>
+            <span class="rg-bpm-val" id="rgBpmVal">92 BPM</span>
+            <button class="rg-mini-btn" id="btnRgBpmUp" type="button" title="BPM schneller">+</button>
+          </div>
+          <button class="stage-action-btn ghost" id="btnRgHalfTime" type="button" title="Halbes Tempo für schnelle Trap-/Drill-Beats">Half-Time: AUS</button>
+          <button class="stage-action-btn ghost" id="btnRgSyncOne" type="button" title="Takt-Anfang genau auf die 1 setzen">Auf 1 syncen</button>
+          <span class="rg-stat-pill" id="rgBarStat">Takte: 0 • Paare: 0</span>
+        </div>
+      </section>
     </main>
 
     <!-- UNTERES BEAT-PLAYER-DOCK -->
@@ -345,6 +386,7 @@
             <option value="endless">Modus 3 – Endlos-Freestyle</option>
             <option value="rhyme">Modus 4 – Reim-Modus</option>
             <option value="theme">Modus 5 – Themen-Modus</option>
+            <option value="game">Modus 6 – Rhyme Game (AABB im Takt)</option>
           </select>
         </div>
 
@@ -714,12 +756,14 @@
   <script src="js/vendor/lame.min.js"></script>
   <script src="js/beats-data.js"></script>
   <script src="js/words-data.js"></script>
+  <script src="js/rhyme-pairs-data.js"></script>
   <script src="js/challenges-data.js"></script>
   <script src="js/rhyme-engine.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/audio-player.js"></script>
   <script src="js/speech-engine.js"></script>
   <script src="js/recorder.js"></script>
+  <script src="js/rhyme-game.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

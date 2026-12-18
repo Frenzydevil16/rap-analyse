@@ -7,7 +7,8 @@
     timer:   { label: "Zeitmodus",    short: "Zeitmodus",   desc: "Automatischer Wechsel alle 1–60 Sekunden" },
     endless: { label: "Endlos",       short: "Endlos",      desc: "Freier Flow – manuell oder Auto-Wechsel" },
     rhyme:   { label: "Reim-Modus",   short: "Reim-Modus",  desc: "Reine, mehrsilbige & Assonanz-Reime" },
-    theme:   { label: "Themen",       short: "Themen",      desc: "Zufälliges Thema mit passenden Wörtern" }
+    theme:   { label: "Themen",       short: "Themen",      desc: "Zufälliges Thema mit passenden Wörtern" },
+    game:    { label: "Rhyme Game",   short: "Rhyme Game",  desc: "AABB-Reime im 4/4-Takt bis der Beat endet" }
   };
 
   const RING_RADIUS = 166;
@@ -77,6 +78,7 @@
   let player = null;
   let speech = null;
   let recorder = null;
+  let rhymeGame = null;
   let savedRecordings = [];
   let recordingObjectUrls = new Map();
   let autoStartedRecording = false;
@@ -327,8 +329,16 @@
       refillWordDeck(currentWordEntry?.id);
     }
 
-    // Mode-Klasse auf Bühne setzen (für optimale Ring-Proportion im Reim-Modus)
+    // Mode-Klassen & Stage-Umschaltung (Klassischer Generator vs. Rhyme Game)
+    const isGame = newMode === "game";
     $(".freestyle-stage")?.classList.toggle("is-rhyme-mode", newMode === "rhyme");
+    $(".freestyle-stage")?.classList.toggle("is-game-mode", isGame);
+    $(".stage-core")?.classList.toggle("hidden", isGame);
+    $("#rhymeGameStage")?.classList.toggle("hidden", !isGame);
+
+    if (rhymeGame) {
+      rhymeGame.setActiveMode(isGame);
+    }
 
     timerRunning = true;
     resetWordTimer();
@@ -722,6 +732,9 @@
 
     updateCountdownDisplay();
     renderLiveSpectrum();
+    if (rhymeGame && state.mode === "game") {
+      rhymeGame.tick();
+    }
     requestAnimationFrame(animationLoop);
   }
 
@@ -1636,6 +1649,33 @@
     // Beat-Suche in der Bibliothek
     $("#beatLibrarySearch")?.addEventListener("input", () => renderBeatLibraryList());
 
+    // Rhyme Game Controls
+    $("#btnRgStart")?.addEventListener("click", () => {
+      if (rhymeGame) rhymeGame.startNewRun(true);
+    });
+    $("#btnRgBpmDown")?.addEventListener("click", () => {
+      if (rhymeGame) rhymeGame.adjustBpm(-2);
+    });
+    $("#btnRgBpmUp")?.addEventListener("click", () => {
+      if (rhymeGame) rhymeGame.adjustBpm(2);
+    });
+    $("#btnRgHalfTime")?.addEventListener("click", () => {
+      if (rhymeGame) rhymeGame.toggleHalfTime();
+    });
+    $("#btnRgSyncOne")?.addEventListener("click", () => {
+      if (rhymeGame) {
+        rhymeGame.snapToBeatOne();
+        showToast("Takt-Anfang auf Beat 1 synchronisiert!", "info");
+      }
+    });
+    $("#btnRgReplaySame")?.addEventListener("click", () => {
+      if (rhymeGame) rhymeGame.startNewRun(true);
+    });
+    $("#btnRgReplayNext")?.addEventListener("click", () => {
+      if (player) player.next(false);
+      if (rhymeGame) rhymeGame.startNewRun(true);
+    });
+
     // Challenge HUD
     $("#btnCompleteChallenge").addEventListener("click", () => nextChallenge(true));
     $("#btnRerollChallenge").addEventListener("click", () => nextChallenge(false));
@@ -2020,6 +2060,7 @@
         persist();
       },
       onPlayStateChange: (playing) => {
+        if (rhymeGame) rhymeGame.renderToolbar();
         if (!state.autoRecordWithBeat || !recorder) return;
         if (playing && !recorder.isRecording && !recorder.isEncoding) {
           startFreestyleRecording(true);
@@ -2027,7 +2068,47 @@
           stopFreestyleRecording();
         }
       },
+      onBeforeBeatEnded: () => {
+        if (rhymeGame && state.mode === "game") {
+          return rhymeGame.handleBeatEnded();
+        }
+        return false;
+      },
+      onBeatChange: () => {
+        if (rhymeGame) rhymeGame.onBeatChanged();
+      },
       onError: (msg) => showToast(msg, "error")
+    });
+
+    // The Rhyme Game Controller initialisieren
+    rhymeGame = new window.RapRhymeGame.RhymeGameController({
+      getPlayer: () => player,
+      getDifficulty: () => state.difficulty,
+      onWordHit: (word) => {
+        state.stats.combo += 1;
+        state.stats.streak += 1;
+        state.stats.wordsUsed += 1;
+        if (state.stats.combo > state.stats.bestCombo) state.stats.bestCombo = state.stats.combo;
+        persist();
+        renderComboHud(true);
+        if (recorder && recorder.isRecording) {
+          recorder.addWordToTake(word);
+        }
+      },
+      onFinish: (summary) => {
+        showToast(`Rhyme Game fertig! ${summary.bars} Takte • ${summary.pairs} AABB-Paare!`, "success");
+      }
+    });
+    rhymeGame.mount({
+      boardWrap: $("#rgBoardWrap"),
+      grid: $("#rgGrid"),
+      ball: $("#rgBall"),
+      bpmVal: $("#rgBpmVal"),
+      halfTimeBtn: $("#btnRgHalfTime"),
+      startBtn: $("#btnRgStart"),
+      barStat: $("#rgBarStat"),
+      finishOverlay: $("#rgFinishOverlay"),
+      finishSummary: $("#rgFinishSummary")
     });
 
     // Freestyle-MP3-Recorder initialisieren

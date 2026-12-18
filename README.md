@@ -14,6 +14,7 @@
   3. **Endlos-Freestyle**: Freier Flow mit manuellem Wechsel oder optionalem Auto-Wechsel.
   4. **Reim-Modus**: Reine Reime, mehrsilbige Reime und Assonanzen – inkl. Button zum Ausblenden der Reime für schwereres Training.
   5. **Themen-Modus**: Zufälliges Thema mit einstellbarer Themen-Dauer und passenden Wörtern.
+  6. **The Rhyme Game**: AABB-Freestyle-Rhythmusspiel im 4/4-Takt mit hüpfendem Beat-Ball, 2-Takt-Einzähler (`-2`, `-1`), über 200 kuratierten deutschen AABB-Reimpaaren, automatischem Half-Time-Support für Trap/Drill und fortlaufendem Scrolling bis der Beat endet.
 - **21 Themenwelten + Mix-Modus + Eigene Inhalte**
   - Über 500 kuratierte deutsche Rap-Wörter in 3 Schwierigkeitsgraden (**Leicht, Mittel, Schwer**) inkl. Assoziationen und Reimen.
   - Eigene Kategorien und eigene Wörter direkt in den Einstellungen anlegbar (LocalStorage).

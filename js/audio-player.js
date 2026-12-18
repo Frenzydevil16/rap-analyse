@@ -131,6 +131,8 @@ window.RapAudioPlayer = (function () {
       this.onError = options.onError || (() => {});
       this.onYouTubeListChange = options.onYouTubeListChange || (() => {});
       this.onPlayStateChange = options.onPlayStateChange || (() => {});
+      this.onBeforeBeatEnded = options.onBeforeBeatEnded || (() => false);
+      this.onBeatChange = options.onBeatChange || (() => {});
 
       // HTML5 Audio für lokale MP3s & hochgeladene Dateien
       this.audio = new Audio();
@@ -224,6 +226,12 @@ window.RapAudioPlayer = (function () {
     }
 
     _handleTrackEnded() {
+      if (this.onBeforeBeatEnded(this.currentBeat)) {
+        this.isPlaying = false;
+        this.onPlayStateChange(false, this.currentBeat);
+        this.onUpdate(this.getStatus());
+        return;
+      }
       if (this.repeatOne && this.currentBeat) {
         if (this._isYouTubeBeat(this.currentBeat) && this.ytPlayer && this.ytReady) {
           this.ytPlayer.seekTo(0, true);
@@ -548,6 +556,7 @@ window.RapAudioPlayer = (function () {
       }
 
       this.currentBeat = beat;
+      this.onBeatChange(beat);
       if (pushHistory) {
         if (this.historyIndex < this.history.length - 1) {
           this.history = this.history.slice(0, this.historyIndex + 1);
