@@ -196,10 +196,13 @@
             <div class="word-success-flash" id="wordSuccessFlash">ERKANNT ✓</div>
             <div class="stage-countdown" id="stageCountdown">0:15</div>
             <h1 class="main-word" id="mainWord">TRAUM</h1>
-            <div class="word-meta-line" id="wordMetaLine"></div>
+            <button class="word-meta-line" id="wordMetaLine" type="button" title="Klicken um Schwierigkeitsgrad zu wechseln"></button>
             <div class="word-chips" id="wordChips"></div>
           </div>
         </div>
+
+        <!-- Dediziertes Reim-Panel SAUBER UNTERHALB des Rings (nur im Reim-Modus) -->
+        <div class="rhyme-dock-panel glass-panel hidden" id="rhymeDockPanel" aria-label="Reimvorschläge"></div>
 
         <!-- Live-Spracherkennungs-Indikator (Modus 1) -->
         <div class="speech-transcript-bar hidden" id="speechTranscriptBar">
@@ -226,6 +229,9 @@
           <div class="beat-badges-row">
             <button class="beat-category-pill" id="playerBeatCategory" type="button" title="Beat-Bibliothek öffnen">Boom Bap</button>
             <span class="beat-yt-pill hidden" id="playerYtBadge">YouTube</span>
+            <div class="bpm-led-bar" id="bpmLedBar" title="4/4 Takt-Anzeige" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
           </div>
         </div>
       </div>
@@ -494,6 +500,8 @@
           <button class="mini-btn primary" id="btnAddYtFromDrawer" type="button">+ YouTube-Link</button>
           <button class="mini-btn" id="btnUploadBeatFromDrawer" type="button">+ Audio-Datei</button>
         </div>
+
+        <input type="search" id="beatLibrarySearch" class="studio-input" placeholder="Beat suchen (Name, Genre, BPM)..." autocomplete="off" />
 
         <div class="beat-library-list" id="beatLibraryList"></div>
       </div>

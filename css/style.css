@@ -624,19 +624,44 @@ button {
 .ring-container {
   position: relative;
   width: 100%;
-  min-height: 375px;
+  min-height: 360px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: min-height var(--transition-med);
 }
 
 .studio-ring {
   position: absolute;
-  width: 390px;
-  height: 390px;
-  transform: rotate(-90deg);
+  width: 376px;
+  height: 376px;
+  transform: rotate(-90deg) scale(calc(1 + var(--beat-pulse, 0) * 0.024));
   pointer-events: none;
   z-index: 1;
+  transition: width var(--transition-med), height var(--transition-med), transform 90ms linear, filter 180ms ease;
+}
+
+.studio-ring.is-pulsing {
+  filter: drop-shadow(0 0 calc(10px + var(--beat-pulse, 0) * 20px) rgba(168, 85, 247, 0.45));
+}
+
+/* Im Reim-Modus: kompakterer Ring oben + viel Raum für das saubere 3-Spalten-Reimpanel darunter */
+.freestyle-stage.is-rhyme-mode .ring-container {
+  min-height: 268px;
+}
+
+.freestyle-stage.is-rhyme-mode .studio-ring {
+  width: 276px;
+  height: 276px;
+}
+
+.freestyle-stage.is-rhyme-mode .main-word {
+  font-size: clamp(2.8rem, 6.8vw, 5.4rem);
+}
+
+.freestyle-stage.is-rhyme-mode .stage-countdown {
+  font-size: 1.12rem;
+  margin-bottom: 4px;
 }
 
 .ring-track {
@@ -734,88 +759,187 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  margin-top: 9px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(10, 12, 20, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.word-meta-line:hover {
+  border-color: rgba(192, 132, 252, 0.4);
+  background: rgba(168, 85, 247, 0.14);
+  color: #fff;
 }
 
 .meta-diff.diff-leicht { color: var(--emerald); }
 .meta-diff.diff-mittel { color: var(--cyan); }
 .meta-diff.diff-schwer { color: var(--purple-bright); }
 
-/* Assoziations- & Reim-Chips */
+/* Assoziations-Chips (andere Modi) */
 .word-chips {
-  margin-top: 18px;
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 9px;
-  max-width: 780px;
-}
-
-.word-chips.rhymes-layout {
-  flex-direction: column;
-  align-items: center;
   gap: 8px;
-  max-width: 820px;
+  max-width: 720px;
 }
 
-.rhyme-row {
+/* ==========================================================================
+   DEDIZIERTES REIM-PANEL SAUBER UNTERHALB DES RINGS (REIM-MODUS)
+   ========================================================================== */
+.rhyme-dock-panel {
+  width: min(880px, 100%);
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(12, 15, 25, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: chipFade 220ms ease both;
+}
+
+.rhyme-dock-panel.is-hidden-mode {
+  width: auto;
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.rhyme-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rhyme-col {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-top-width: 2px;
+}
+
+.rhyme-col.rhyme-pure  { border-top-color: var(--cyan); }
+.rhyme-col.rhyme-multi { border-top-color: var(--purple-bright); }
+.rhyme-col.rhyme-slant { border-top-color: var(--amber); }
+
+.rhyme-col-header {
+  display: flex;
   align-items: center;
-  justify-content: center;
   gap: 7px;
 }
 
-.rhyme-row-chips {
+.rhyme-type-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.rhyme-col.rhyme-pure .rhyme-type-dot  { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.rhyme-col.rhyme-multi .rhyme-type-dot { background: var(--purple-bright); box-shadow: 0 0 8px var(--purple); }
+.rhyme-col.rhyme-slant .rhyme-type-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+.rhyme-col-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.rhyme-col.rhyme-pure .rhyme-col-title  { color: var(--cyan); }
+.rhyme-col.rhyme-multi .rhyme-col-title { color: var(--purple-bright); }
+.rhyme-col.rhyme-slant .rhyme-col-title { color: var(--amber); }
+
+.rhyme-col-chips {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 7px;
 }
 
-.rhyme-type-tag {
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 4px 9px;
-  border-radius: 7px;
-}
-
-.rhyme-type-tag.rhyme-pure {
-  background: rgba(34, 211, 238, 0.14);
-  color: var(--cyan);
-}
-.rhyme-type-tag.rhyme-multi {
-  background: rgba(168, 85, 247, 0.18);
-  color: var(--purple-bright);
-}
-.rhyme-type-tag.rhyme-slant {
-  background: rgba(251, 191, 36, 0.14);
-  color: var(--amber);
+.rhyme-empty {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  padding: 6px;
 }
 
 .word-chip {
-  padding: 7px 15px;
+  padding: 7px 14px;
   border-radius: 10px;
-  font-size: 0.92rem;
-  font-weight: 500;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: #e2e8f0;
-  background: rgba(14, 17, 27, 0.85);
+  background: rgba(14, 17, 27, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.11);
   backdrop-filter: blur(12px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  animation: chipFade 260ms ease both;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  animation: chipFade 240ms ease both;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
 }
 
-.word-chip.rhyme-pure { border-color: rgba(34, 211, 238, 0.25); }
-.word-chip.rhyme-multi { border-color: rgba(168, 85, 247, 0.3); }
-.word-chip.rhyme-slant { border-color: rgba(251, 191, 36, 0.24); }
+.interactive-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.interactive-chip.chip-hit {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(52, 211, 153, 0.6) !important;
+  color: #a7f3d0 !important;
+}
+
+.interactive-chip.chip-hit::after {
+  content: " ✓";
+  font-weight: 800;
+}
+
+.word-chip.rhyme-pure { border-color: rgba(34, 211, 238, 0.26); }
+.word-chip.rhyme-multi { border-color: rgba(168, 85, 247, 0.32); }
+.word-chip.rhyme-slant { border-color: rgba(251, 191, 36, 0.26); }
+
+/* 4/4 BPM Takt-LEDs auf dem Player-Dock */
+.bpm-led-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.bpm-led-bar span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.26);
+  transition: transform 80ms ease, background 80ms ease, box-shadow 80ms ease;
+}
+
+.bpm-led-bar span.active {
+  background: var(--purple-bright);
+  box-shadow: 0 0 8px var(--purple);
+  transform: scale(1.25);
+}
+
+.bpm-led-bar span.downbeat {
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+  transform: scale(1.38);
+}
 
 .rhyme-hidden-pill {
   display: inline-flex;
@@ -2355,6 +2479,17 @@ button {
 }
 
 @media (max-width: 720px) {
+  .rhyme-columns {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .freestyle-stage.is-rhyme-mode .studio-ring {
+    width: 225px;
+    height: 225px;
+  }
+  .freestyle-stage.is-rhyme-mode .ring-container {
+    min-height: 230px;
+  }
   .app-shell {
     height: auto;
     min-height: 100vh;

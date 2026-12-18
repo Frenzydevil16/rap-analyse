@@ -327,6 +327,9 @@
       refillWordDeck(currentWordEntry?.id);
     }
 
+    // Mode-Klasse auf Bühne setzen (für optimale Ring-Proportion im Reim-Modus)
+    $(".freestyle-stage")?.classList.toggle("is-rhyme-mode", newMode === "rhyme");
+
     timerRunning = true;
     resetWordTimer();
     renderModeControls();
@@ -339,6 +342,7 @@
   function renderStageWord(animate = true) {
     const wordEl = $("#mainWord");
     const chipsEl = $("#wordChips");
+    const rhymePanel = $("#rhymeDockPanel");
     const metaEl = $("#wordMetaLine");
 
     if (!currentWordEntry || !wordEl || !chipsEl) return;
@@ -346,7 +350,7 @@
     const wordText = currentWordEntry.word.toUpperCase();
     wordEl.textContent = wordText;
 
-    // Dynamische Schriftgröße bei sehr langen Wörtern (z. B. "SCHMETTERLINGSEFFEKT")
+    // Dynamische Schriftgröße bei sehr langen Wörtern
     wordEl.classList.remove("word-long", "word-xlong");
     if (wordText.length >= 16) {
       wordEl.classList.add("word-xlong");
@@ -360,24 +364,47 @@
       wordEl.classList.add("word-enter");
     }
 
-    // Kategorie + Schwierigkeit dezent anzeigen
+    // Kategorie + Schwierigkeit (klickbar zum schnellen Umschalten der Stufe)
     const diffLabel = { leicht: "Leicht", mittel: "Mittel", schwer: "Schwer" }[currentWordEntry.difficulty] || "Mittel";
+    const filterBadge = state.difficulty !== "alle" ? ` (Filter)` : "";
     if (metaEl) {
-      metaEl.innerHTML = `<span class="meta-cat">${escapeHtml(currentWordEntry.categoryName)}</span><span class="meta-dot">•</span><span class="meta-diff diff-${currentWordEntry.difficulty}">${diffLabel}</span>`;
+      metaEl.innerHTML = `<span class="meta-cat">${escapeHtml(currentWordEntry.categoryName)}</span><span class="meta-dot">•</span><span class="meta-diff diff-${currentWordEntry.difficulty}">${diffLabel}${filterBadge}</span>`;
     }
 
-    // Chips unter dem Hauptwort je nach Modus
+    // Reim-Modus: dediziertes Panel SAUBER UNTERHALB des Rings (keine Überlappung!)
     if (state.mode === "rhyme") {
-      renderRhymeChips(chipsEl, currentWordEntry);
+      chipsEl.innerHTML = "";
+      chipsEl.classList.add("hidden");
+      if (rhymePanel) {
+        rhymePanel.classList.remove("hidden");
+        renderRhymePanel(rhymePanel, currentWordEntry);
+      }
     } else {
+      if (rhymePanel) {
+        rhymePanel.classList.add("hidden");
+        rhymePanel.innerHTML = "";
+      }
+      chipsEl.classList.remove("hidden", "rhymes-layout");
+
       const assoc = currentWordEntry.assoc && currentWordEntry.assoc.length > 0
         ? currentWordEntry.assoc.slice(0, 6)
         : getFallbackAssociations(currentWordEntry);
 
-      chipsEl.classList.remove("rhymes-layout");
       chipsEl.innerHTML = assoc.map((w, i) => `
-        <span class="word-chip" style="animation-delay:${i * 35}ms">${escapeHtml(w)}</span>
+        <button class="word-chip interactive-chip" type="button" style="animation-delay:${i * 32}ms" title="Als eingebaut abhaken (+1 Streak)">${escapeHtml(w)}</button>
       `).join("");
+
+      chipsEl.querySelectorAll(".interactive-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.classList.contains("chip-hit")) return;
+          btn.classList.add("chip-hit");
+          state.stats.streak += 1;
+          state.stats.combo += 1;
+          if (state.stats.combo > state.stats.bestCombo) state.stats.bestCombo = state.stats.combo;
+          persist();
+          renderComboHud(true);
+        });
+      });
     }
   }
 
@@ -390,40 +417,61 @@
       .map(w => w.word);
   }
 
-  function renderRhymeChips(container, entry) {
-    container.classList.add("rhymes-layout");
+  function renderRhymePanel(container, entry) {
     if (state.hideRhymes) {
+      container.classList.add("is-hidden-mode");
       container.innerHTML = `
         <button class="rhyme-hidden-pill" id="btnRevealRhymesInline" type="button">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-          Reime ausgeblendet – Klicke oder drücke H zum Einblenden
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          <span>Reime ausgeblendet (Hard Mode) – Klicke oder drücke <kbd>H</kbd> zum Einblenden</span>
         </button>
       `;
-      const btn = $("#btnRevealRhymesInline");
-      if (btn) btn.addEventListener("click", toggleHideRhymes);
+      $("#btnRevealRhymesInline")?.addEventListener("click", toggleHideRhymes);
       return;
     }
 
+    container.classList.remove("is-hidden-mode");
     const rhymes = window.RapRhymeEngine.getRhymes(entry, getAllPoolWords());
     const groups = [
-      { label: "Rein", items: rhymes.pure.slice(0, 4), cls: "rhyme-pure" },
+      { label: "Rein", items: rhymes.pure.slice(0, 5), cls: "rhyme-pure" },
       { label: "Mehrsilbig", items: rhymes.multi.slice(0, 4), cls: "rhyme-multi" },
-      { label: "Assonanz", items: rhymes.slant.slice(0, 3), cls: "rhyme-slant" }
+      { label: "Assonanz", items: rhymes.slant.slice(0, 4), cls: "rhyme-slant" }
     ].filter(g => g.items.length > 0);
 
     if (!groups.length) {
-      container.innerHTML = `<span class="word-chip">Freier Reim – zeig deinen Flow!</span>`;
+      container.innerHTML = `<div class="rhyme-empty">Freier Reim – zeig deinen Flow!</div>`;
       return;
     }
 
-    container.innerHTML = groups.map(g => `
-      <div class="rhyme-row">
-        <span class="rhyme-type-tag ${g.cls}">${g.label}</span>
-        <div class="rhyme-row-chips">
-          ${g.items.map(r => `<span class="word-chip ${g.cls}">${escapeHtml(r)}</span>`).join("")}
-        </div>
+    container.innerHTML = `
+      <div class="rhyme-columns">
+        ${groups.map(g => `
+          <div class="rhyme-col ${g.cls}">
+            <div class="rhyme-col-header">
+              <span class="rhyme-type-dot"></span>
+              <span class="rhyme-col-title">${g.label}</span>
+            </div>
+            <div class="rhyme-col-chips">
+              ${g.items.map((r, i) => `
+                <button class="word-chip interactive-chip ${g.cls}" type="button" style="animation-delay:${i * 25}ms" title="Reim als getroffen markieren (+1 Streak)">${escapeHtml(r)}</button>
+              `).join("")}
+            </div>
+          </div>
+        `).join("")}
       </div>
-    `).join("");
+    `;
+
+    container.querySelectorAll(".interactive-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("chip-hit")) return;
+        btn.classList.add("chip-hit");
+        state.stats.streak += 1;
+        state.stats.combo += 1;
+        if (state.stats.combo > state.stats.bestCombo) state.stats.bestCombo = state.stats.combo;
+        persist();
+        renderComboHud(true);
+      });
+    });
   }
 
   function renderThemeHeader() {
@@ -869,11 +917,41 @@
   function renderLiveSpectrum() {
     if (!player) return;
     const bars = $$("#playerSpectrum span");
-    if (!bars.length) return;
-    const levels = player.getSpectrumBars(bars.length);
+    const levels = player.getSpectrumBars(bars.length || 14);
     for (let i = 0; i < bars.length; i++) {
       const h = Math.max(14, Math.min(100, Math.round(levels[i] * 100)));
       bars[i].style.height = `${h}%`;
+    }
+
+    // Live Beat-Reactive Ring Glow & 4/4 BPM Takt-LEDs
+    const ringEl = $(".studio-ring");
+    const ledBar = $("#bpmLedBar");
+    if (player.isPlaying) {
+      const bassEnergy = (levels[0] + levels[1] + levels[2]) / 3;
+      if (ringEl) {
+        ringEl.style.setProperty("--beat-pulse", bassEnergy.toFixed(3));
+        ringEl.classList.add("is-pulsing");
+      }
+      if (ledBar) {
+        const status = player.getStatus();
+        const bpm = (status.beat && status.beat.bpm) || 94;
+        const beatIdx = Math.floor((status.currentTime * bpm) / 60) % 4;
+        const leds = ledBar.querySelectorAll("span");
+        leds.forEach((dot, idx) => {
+          dot.classList.toggle("active", idx === beatIdx);
+          dot.classList.toggle("downbeat", idx === 0 && beatIdx === 0);
+        });
+      }
+    } else {
+      if (ringEl) {
+        ringEl.style.setProperty("--beat-pulse", "0");
+        ringEl.classList.remove("is-pulsing");
+      }
+      if (ledBar) {
+        ledBar.querySelectorAll("span").forEach(dot => {
+          dot.classList.remove("active", "downbeat");
+        });
+      }
     }
   }
 
@@ -1042,8 +1120,21 @@
   function renderBeatLibraryList() {
     const list = $("#beatLibraryList");
     if (!list || !player) return;
-    const beats = player.getAllBeats();
+    const query = ($("#beatLibrarySearch")?.value || "").trim().toLowerCase();
+    let beats = player.getAllBeats();
+    if (query) {
+      beats = beats.filter(b =>
+        b.title.toLowerCase().includes(query) ||
+        b.category.toLowerCase().includes(query) ||
+        (b.bpm && String(b.bpm).includes(query))
+      );
+    }
     const curId = player.currentBeat?.id;
+
+    if (!beats.length) {
+      list.innerHTML = `<p class="empty-hint">Keine Beats für „${escapeHtml(query)}“ gefunden.</p>`;
+      return;
+    }
 
     list.innerHTML = beats.map(b => {
       const isCurrent = b.id === curId;
@@ -1528,6 +1619,22 @@
     $("#btnSettings").addEventListener("click", () => openSettings("training"));
     $("#btnCloseSettings").addEventListener("click", closeSettings);
     $("#settingsOverlay").addEventListener("click", closeSettings);
+
+    // Ein-Klick Schwierigkeitsgrad-Wechsel direkt unter dem Hauptwort
+    $("#wordMetaLine").addEventListener("click", () => {
+      const order = ["alle", "leicht", "mittel", "schwer"];
+      const labels = { alle: "Alle Stufen", leicht: "Leicht", mittel: "Mittel", schwer: "Schwer" };
+      const nextIdx = (order.indexOf(state.difficulty) + 1) % order.length;
+      state.difficulty = order[nextIdx];
+      persist();
+      if ($("#settingDifficulty")) $("#settingDifficulty").value = state.difficulty;
+      refillWordDeck(currentWordEntry?.id);
+      nextWord({ markUsed: false });
+      showToast(`Schwierigkeit: ${labels[state.difficulty]}`, "info");
+    });
+
+    // Beat-Suche in der Bibliothek
+    $("#beatLibrarySearch")?.addEventListener("input", () => renderBeatLibraryList());
 
     // Challenge HUD
     $("#btnCompleteChallenge").addEventListener("click", () => nextChallenge(true));
