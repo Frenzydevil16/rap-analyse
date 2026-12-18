@@ -5,7 +5,7 @@
 ## Funktionen
 
 - **Automatischer Beat-Player**
-  - **24 sofort abspielbare Stereo-MP3-Beats** in 6 Kategorien (**Boom Bap, Trap, Drill, Oldschool, Lo-Fi, Melodic** – je 4 Beats pro Genre) plus direkte **YouTube-Beat-Integration**.
+  - **29 sofort abspielbare Stereo-MP3-Beats** in 7 Kategorien (**Boom Bap, Trap, Drill, Oldschool, Lo-Fi, Melodic, Sad**) plus direkte **YouTube-Beat-Integration**.
   - Automatische Zufallsauswahl ohne direkte Wiederholung sowie automatischer Wechsel zum nächsten zufälligen Beat am Track-Ende.
   - Interaktive Waveform-Fortschrittsanzeige, Lautstärkeregler, Live-Spektrum, Verlauf (Vorheriger/Nächster Beat) und **Upload eigener Beat-Dateien** (persistent im Browser über IndexedDB gespeichert).
 - **5 Generator-Modi**

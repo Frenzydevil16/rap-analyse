@@ -1,7 +1,7 @@
 // Integrierter Automatischer Beat-Player für lokale MP3s, hochgeladene Audiodateien UND YouTube-Links
 // (Zufallsauswahl ohne direkte Wiederholung, Kategorien, Waveform-Scrubber, Live-Spektrum & YouTube IFrame API)
 window.RapAudioPlayer = (function () {
-  const BEAT_CATEGORIES = ["Alle", "Boom Bap", "Trap", "Drill", "Oldschool", "Lo-Fi", "Melodic", "YouTube", "Eigene"];
+  const BEAT_CATEGORIES = ["Alle", "Boom Bap", "Trap", "Drill", "Oldschool", "Lo-Fi", "Melodic", "Sad", "YouTube", "Eigene"];
 
   // Extrahiert eine 11-stellige YouTube-Video-ID aus allen gängigen YouTube-URLs
   function extractYouTubeId(input) {
@@ -46,7 +46,8 @@ window.RapAudioPlayer = (function () {
     if (/drill|uk\s*drill|ny\s*drill|berlin\s*drill/.test(t)) return "Drill";
     if (/lo[\s-]*fi|lofi|chillhop|chill\s*beat|study/.test(t)) return "Lo-Fi";
     if (/old\s*school|oldschool|g[\s-]*funk|west\s*coast|golden\s*era/.test(t)) return "Oldschool";
-    if (/melodic|guitar|piano\s*beat|emotional|sad\s*beat|juice|polo/.test(t)) return "Melodic";
+    if (/sad|heartbreak|emotional|depress|lonely|pain|tears|crying|emo\s*rap/.test(t)) return "Sad";
+    if (/melodic|guitar|piano\s*beat|juice|polo/.test(t)) return "Melodic";
     if (/trap|808|hard\s*beat|dark\s*beat|type\s*beat/.test(t)) return "Trap";
     return "YouTube";
   }
